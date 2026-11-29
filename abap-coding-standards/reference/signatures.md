@@ -13,7 +13,13 @@
                                           iv_endda     = lv_endda
                                  CHANGING cs_db        = ls_db ).
   ```
-- **[P3]** The same `=`-alignment in `VALUE`/`NEW`/`CORRESPONDING` constructors; an empty constructor — `VALUE p0001( )`; a short `CORRESPONDING ... MAPPING` — on one line.
+- **[P3]** **Multi-line calls and structure constructors:** when a call or a `VALUE`/`NEW` constructor is written across lines, put **each named parameter/component on its own line** and align names, `=` and values into columns (the same convention as the call rule above). For a constructor, start the components on the line after `(` and put the closing `)` on the last value line:
+  ```abap
+  ls_period = VALUE ty_period(
+    begda = lv_begda
+    endda = lv_endda ).
+  ```
+  One parameter/component, an empty constructor (`VALUE p0001( )`) and a short `CORRESPONDING ... MAPPING` stay on one line; for method calls keep the first named parameter on the line with `(`.
 - **[P3]** For a method's input actual parameter, when constructing a structure or internal table for a fully typed `IMPORTING` formal, prefer `VALUE #( ... )` over repeating its concrete type (`mo_obj->save( is_data = VALUE #( pernr = lv_pernr ) )`). The formal supplies the expected type. Use an explicit type or a typed local when the formal is generic or the expected type is otherwise not uniquely inferable. This preference is for method calls, not `CALL FUNCTION` parameter lists. See SAP ABAP 7.50 [VALUE](https://help.sap.com/doc/abapdocu_750_index_htm/7.50/en-US/abenconstructor_expression_value.htm) and [method parameter passing](https://help.sap.com/doc/abapdocu_750_index_htm/7.50/en-US/abapcall_method_parameters.htm).
 - **[P3]** A nested call as an argument value (`method( EXPORTING iv_x = other( ... ) CHANGING cs_y = ... )`): the nested call's parameters, starting on the line `iv_x = other(`, continue in the same `name_col`/`eq_col` as the outer call — one aligned block; the `CHANGING` section of the outer call after the nested call's closing `)` — again in the same `name_col`. Deeper nested expressions in a value (`COND #( ... )`, `VALUE ...( ... )`) align to their own bracket, not to the outer column.
 - **[P3]** For a non-reference method `RETURNING` result used as a value, always prefer a functional call assigned at the call site: `DATA(lv_result) = lo_service->read_value( ... )` (or use an existing local when scope/assignment paths require it). Applies to local and external methods with verified signatures. Do not replace it with `CALL METHOD ... RECEIVING` for style. Keep classic `CALL METHOD ... EXCEPTIONS` only to preserve non-class-based exception handling. Self-reference `me->method( )` → `method( )` when otherwise appropriate.
