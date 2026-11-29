@@ -4,24 +4,35 @@ description: Rules for writing and reviewing ABAP 7.50 (SAP) code — coding sta
 compatibility: Target SAP NetWeaver 7.50 (ABAP). No runtime dependencies, no network access needed.
 metadata:
   lang: en
+  id: skill:abap-coding-standards
+  kind: skill
+  author: e.filippovskih@vk.team
+  tags:
+    - abap
+    - clean-abap
+    - sap
+    - review
+  scope: personal
+  team: ""
+  project: ""
+  targets:
+    - personal
 ---
 
 # ABAP — rules and constraints
 
 > Skill `abap-coding-standards` (ABAP 7.50), extended with Clean ABAP rules (SAP styleguides).
-> A statement true only from a later release is marked inline `(7.5x+)` (e.g. `(7.54+)`; an older, still-valid one — `(7.40+)`) and collected in `reference/style.md`, "Version: what is NOT in 7.50".
+> Later-release syntax is marked `(7.5x+)`; the version index is in `reference/style.md`.
 > Rules are split by topic into `reference/*.md` — open only the file for the current topic (see "Reference map").
 
 ## Review vs own code
 - **Own code** = code you write/edit yourself (new diff, new methods) — follow all rules strictly.
 - **Others' code** = existing legacy / review without edits — a factual error or a wrong result is a finding at its **usual severity**; only purely stylistic rules (`SELECT *`, `WITH DEFAULT KEY`, case/formatting/pretty-printer) fall to P3.
 - Unclear — ask.
-- **Project convention wins over this skill** where the project has one (an in-house wrapper, a deliberate older form, a documented repo standard, an agreed exception — e.g. `itab.md`: "we prefer `ASSIGNING`"). Follow it and name the rule you depart from; the convention never excuses a defect: a wrong result, a lost write or a bypassed authorization stays a finding.
+- **[behavior]** Project rules and conventions win over this skill. Name each departure; a convention never excuses a wrong result, lost write or authorization bypass.
 
 ## Refactoring legacy
-- **[behavior]** Boy scout rule: touch a piece of code — leave it cleaner (a small rule-compliant fix, not a large rewrite). Clean islands: new code clean, the surrounding legacy not rewritten in the same change.
-- **[behavior]** Do not mix styles in one object: new code in a legacy object follows the new rules; the whole object is not migrated at once.
-- **[behavior]** A refactor of someone else's or shared code — agree with the team first.
+- **[behavior]** Leave touched code cleaner with small changes, not a broad migration. New code follows this skill; untouched legacy keeps its style. Agree with the team before refactoring shared code.
 
 ## Priorities — severity levels on review
 
@@ -32,9 +43,9 @@ metadata:
 - **Downgraded (P2 → P3, in passing; never below P2 without explicit context):** two cases only, both `errors.md` (`[P2]` — "Write under a lock", "COMMIT in chunks"): a write without `ENQUEUE/DEQUEUE` where concurrency is provably impossible (single-user dialog/report — an unobserved race is not proof); `COMMIT` in chunks in mass loading where every chunk is self-consistent.
 - **Exception to that downgrade — broken LUW (P1):** one money/data operation split into independent `COMMIT`s: an interruption leaves a half-saved state — a payment without its items, a header without its rows, an error swallowed while `COMMIT` still runs. A defect, not "COMMIT in a loop".
 
-**Markers** start a rule: `[P#]` — severity on review; `[info]` — background (syntax, platform, name limits), not a finding — do not report, but its claims are verified like any other ("Finding sources"); `[behavior]` — an instruction to the agent (how to search, when to ask, what to edit), not a code finding. Inside a rule the lead-in `**does not exist:**` marks a claim that an API, parameter or statement does **not** exist — verified like any other claim, and the class that keeps an invented API out of the code (`MAINTENANCE.md`).
+**Markers:** `[P#]` denotes finding severity; `[info]` is verified context, not a finding; `[behavior]` guides the agent, not code review. `**does not exist:**` marks a verifiable negative API claim.
 
-**Citing a rule in a report:** P0/P1 rules carry a stable slug in a trailing HTML comment (`rule:` + slug, invisible) — machine-searchable, **not** an anchor: cite rules point-in-time as `file.md:line` (e.g. `errors.md:19`) and name the slug in parentheses. Slugs are unique per file; P2/P3/`[info]` have none — cite by `file.md:line`. Code evidence is cited by object, never as `x.abap:190`.
+**Citing rules:** cite `file.md:line`; for P0/P1 also name the trailing `rule:` slug (it is not a link). Cite code evidence by object, never source line.
 
 ## Review flow
 1. Verify references and logic ("Context — don't invent", "Logic above rules").
@@ -44,12 +55,11 @@ metadata:
 ## Review report
 The report: findings in severity order, then what was covered and not.
 
-- **[behavior]** One finding — one line: **`<severity> <object> (<rule:slug>) — what breaks (scenario: input/state → wrong result) — fix`**. The location is the code **object** — `FORM roav`, method `transfer` of `ZCL_07EC_ZRET_RESERVES`, FM, class — never a line number: a line moves with every export and is unreadable outside it. P0/P1 — with the scenario; P2/P3 — defect and fix.
-- **[behavior]** Quote the shortest decisive fragment of the code, not a paraphrase of the rule; no praise, no restating a rule that is not violated. No concrete fix — a remark, not a finding: keep it out or mark it a question.
-- **[behavior]** Close with two lines: `Checked: <files and areas>` / `Not checked: <what was left out and why>` (the missing local syntax check — activation happens in SAP — belongs there). No findings — say so with the same two lines: an empty report reads as a review of everything.
+- **[behavior]** One finding per line: **`<severity> <object> (<rule:slug>) — breakage (P0/P1: scenario) — fix`**. Quote decisive code, not rules. No concrete fix means a question, not a finding.
+- **[behavior]** End with `Checked: ...` and `Not checked: ...`; mention the unavailable local syntax check (activation happens in SAP). State explicitly when there are no findings.
 
 ## Logic above rules
-Look for logic errors beyond the rules — they are a minimal checklist, not an exhaustive list. Beyond them: races and wrong call order, lost/stuck states, edge cases (empty inputs, short strings, invalid dates, missing records), silent failures, double/extra side effects, mismatch between caller and callee, unset flags/statuses. Any such finding gets a level P0–P3 and a concrete fix.
+Look beyond the checklist for races, wrong call order/results, lost states, edge cases, silent failures, extra side effects and unset status. Assign each finding P0–P3 and give a concrete fix.
 
 ## Finding sources
 - **[behavior]** In doubt about an API, standard SAP behavior, the semantics of an FM/class/infotype, syntax or ABAP limits — check the documentation first, with network access: SAP Help Portal / ABAPDocu / SAP Notes, then Stack Overflow / SAP Community. Do not invent.
@@ -60,15 +70,16 @@ Look for logic errors beyond the rules — they are a minimal checklist, not an 
 - **[behavior]** **On review, verify every reference against its definition in the repo, do not trust what is written**: `MESSAGE eNNN(class)` ↔ `.msag.xml` (number exists, `&1..&4` matches `WITH`; a stale number is P2, `errors.md:32`); class/interface/FM/method names ↔ the declaration (`.clas.abap`/`.intf.abap`/`.fugr.*`/`.prog.*`); fields/components ↔ `TYPES`/`.tabl.xml`; call signature ↔ method declaration. A mismatch is P0–P2; no definition — "context missing, verify", do not assume.
 
 ## Automated checks
-- **[behavior]** Run static analyzers as part of the review — they catch their defined set (naming, syntax, anti-patterns); logic, races, LUW need the manual pass. In-system — ATC (Code Inspector); on abapGit — abaplint (`abaplint.json`), code pal, abapOpenChecks, SonarSource ABAP. Before writing your own utility, check the ecosystem.
-- **[behavior]** A green abaplint run is not "it activates": with `check_syntax` and enough source context it detects undeclared identifiers; it replaces neither activation in the target release nor the FM actual/formal type check — a mismatch fails at runtime (`signatures.md`, `formal-param-type-subset`, `fm-param-type-exact`). Say so when handing code over.
-- **[behavior]** Outside an ABAP system abaplint resolves names only from the config's dependencies (abapGit exports of the called packages); without them every unresolved class, FM, field or table is a finding about the **sandbox**, not the code. No-dependency checks (naming, syntax, structure, anti-patterns) stand; the `Unknown ...` family is verified against a definition or dropped — its raw count is not a review result. Export artifacts (a `.g4bs.xml` fragment, an unmodelled statement) read as findings too.
+- **[behavior]** Run available analyzers (ATC in SAP; abaplint/code pal/abapOpenChecks/Sonar on exports), then manually review logic, races and LUW.
+- **[behavior]** A green abaplint run is not activation: it cannot replace target-release syntax checks or the FM type check (`signatures.md`, `formal-param-type-exact`). Say so at handoff.
+- **[behavior]** Outside SAP, abaplint resolves external names only from configured dependencies. Verify unresolved names against definitions; unknown-name counts without dependencies are sandbox limitations, not code findings.
 
 ## Local editing of `.abap` files
 
-- **[behavior]** Files are an abapGit export: UTF-8 + LF, Cyrillic written directly (no `\u04XX`-escapes); legacy cp1251+CRLF files — rewrite entirely via Write.
+- **[behavior]** abapGit sources use UTF-8 + LF and direct Cyrillic. Rewrite legacy cp1251/CRLF files entirely via Write.
+- **[behavior]** Before editing a report that is clearly a merged/generated build artifact (for example, it contains abapmerge markers), locate and edit its source components, then regenerate the artifact. Do not treat the generated file's one-object layout as the source architecture. If the standalone report itself is the maintained source of truth, or the user explicitly asks to patch only the artifact, edit it directly; if the source cannot be identified, ask before changing the generated output.
 - **[behavior]** Edit `.abap` files with your own file-editing tools — never through shell text utilities (`iconv`/`sed`/`awk` on unix, PowerShell/cmd on Windows). Local syntax check is unavailable — activation happens in SAP; say so in the output.
-- **[behavior]** Every ABAP source identifier (types included) is limited to 30 characters (`reference/naming.md`). Declare locals near first use; predeclare a typed local for method/FM output actuals (explicit `TYPE REF TO` for class references); prefer a functional call for non-reference `RETURNING` values. See `reference/data.md`, `reference/signatures.md`; do not mass-migrate legacy code.
+- **[behavior]** Every ABAP source identifier (types included) is limited to 30 characters (`reference/naming.md`). Declare locals near first use; prefer inline `DATA(...)` for functional `RETURNING` results, class references with an inferable producer (`NEW`, factory return), and fully typed `IMPORTING` outputs of standalone method calls. Keep explicit `TYPE REF TO` where the reference is assigned across paths, may intentionally remain initial, or the output type is generic; `CHANGING` and `CALL FUNCTION` outputs stay explicitly typed. Prefer positional method-call syntax when the signature permits and it remains clear; see `reference/data.md`, `reference/signatures.md`. Do not mass-migrate legacy code.
 - **[behavior]** After edits, check the block balance: `METHOD/ENDMETHOD`, `TRY/ENDTRY`, `IF/ENDIF`, `LOOP/ENDLOOP`, `CASE/ENDCASE`, `DO/ENDDO`.
 - **[P3]** SE24 adds a `* <SIGNATURE>` method header; an abapGit export has none — do not expect or remove it.
 - **[behavior]** A table field symbol needs an explicit `FIELD-SYMBOLS ... TYPE ANY/STANDARD TABLE` near its binding — inline `FIELD-SYMBOL(...)` cannot express a table type (`reference/dynamic-rtti.md`).
