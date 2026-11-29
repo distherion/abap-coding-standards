@@ -27,8 +27,10 @@ and are loaded per topic — do not dump new rules into `SKILL.md`.
 ## Guidelines
 
 - **Keep the skill in English.** Russian is fine only for `README.ru.md`.
-- **No hyperlinks inside the skill.** Name tools/standards in plain text
-  (`abaplint`, `dotabap.org`); link them in `README.md` instead.
+- **Links to authoritative sources are allowed inside the skill** (SAP Help /
+  ABAPDocu, specifications): a rule that rests on a documented type-inference or
+  API detail may link the source inline. Name tools/standards in plain text
+  (`abaplint`, `dotabap.org`); keep the general source catalog in `README.md`.
 - **Follow the marker convention:** every review rule is tagged `[P0]`–`[P3]`;
   `[info]` for facts, `[behavior]` for agent instructions.
 - **One topic, one reference file.** If a rule fits an existing topic, add it there;

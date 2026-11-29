@@ -133,7 +133,7 @@ abap-coding-standards/
 
 ## Sources
 
-The rules are distilled from the sources below. Links are kept here only — the skill itself (`SKILL.md`/`reference/`) is deliberately link-free (see `CONTRIBUTING.md`).
+The rules are distilled from the sources below. Individual rules may link an authoritative source inline (SAP Help / ABAPDocu, specifications); this section is the general source catalog (see `CONTRIBUTING.md`).
 
 **SAP official**
 

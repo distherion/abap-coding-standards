@@ -32,8 +32,12 @@
 
 - **[P1]** Inline `DATA(x) = lv_packed + 1` with a `p` operand gives `p LENGTH 8 DECIMALS 0` — the fraction is lost. For fractions declare the type explicitly: `DATA(x) TYPE p LENGTH 8 DECIMALS 2`. <!-- rule: inline-packed-loses-fraction -->
 
-- **[P1]** `EXACT` on digit loss: `CX_SY_CONVERSION_ROUNDING` (fraction/digits lost), `CX_SY_CONVERSION_OVERFLOW` (overflow) — catch it or guarantee the range. <!-- rule: exact-digit-loss -->
+- **[P1]** `EXACT` on digit loss: `CX_SY_CONVERSION_ROUNDING` (fraction/digits lost), `CX_SY_CONVERSION_OVERFLOW` (overflow) — catch it or guarantee the range. In a typed assignment, `EXACT #( source )` infers the target type and still enforces lossless conversion; unlike `CONV`, it raises on truncation/rounding. See [EXACT](https://help.sap.com/doc/abapdocu_750_index_htm/7.50/en-US/abenconstructor_expression_exact.htm). <!-- rule: exact-digit-loss -->
 
-- **[info]** `cl_abap_math` — numeric limits (`min_*`/`max_*` per type, e.g. `cl_abap_math=>min_int4`, `=>max_decfloat34`); the mathematical constants `pi`/`e` are **not** in the 7.50 class — use `acos( -1 )`. Rounding/min/max functions — see `booleans.md`.
+- **[info]** `cl_abap_math` — numeric limits (`min_*`/`max_*` per type, e.g. `cl_abap_math=>min_int4`, `=>max_decfloat34`); the mathematical constants `pi`/`e` are **not** in the 7.50 class — use `acos( -1 )`. Built-in function inventory — `booleans.md`.
+
+- **[P3]** For the least/greatest of 2–9 numeric operands use `nmin( val1 = ... val2 = ... )` / `nmax( ... )` instead of nested `IF`/`COND` when all candidates are scalar values and the calculation type is appropriate. The result type follows the common calculation type. Preserve explicit sentinel handling and tie/selection logic; these functions do not replace a reduction over rows or a loop that chooses an associated row. See [nmin/nmax](https://help.sap.com/doc/abapdocu_750_index_htm/7.50/en-US/abennmax_nmin_functions.htm).
+
+- **[P3]** Choose integer-part functions by their negative-number semantics: `ceil` rounds toward positive infinity, `floor` toward negative infinity, and `trunc` discards the fractional part toward zero (`floor( -1.2 ) = -2`, `trunc( -1.2 ) = -1`). Do not swap them mechanically. `round`/`rescale` are for decimal floating-point values and return `decfloat34`; `round` defaults to commercial rounding, while `rescale` also controls the result scale. See [numeric functions](https://help.sap.com/doc/abapdocu_750_index_htm/7.50/en-US/abennumerical_functions.htm) and [round/rescale](https://help.sap.com/doc/abapdocu_750_index_htm/7.50/en-US/abendec_floating_point_functions.htm).
 
 - **[P3]** No `ADD`/`SUBTRACT`/`MULTIPLY`/`DIVIDE` — write an arithmetic assignment `lv_x = lv_x + lv_n`; computed assignments `+=`/`-=`/`*=`/`/=` — only from 7.54 (see `style.md`).
