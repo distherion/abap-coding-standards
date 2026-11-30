@@ -1,10 +1,9 @@
 # Language and style
 
-> Language, statements, screen code, formatting — and "Version: what is NOT in 7.50".
-> Related: `naming.md` (names), `booleans.md` (conditions, built-ins), `classes.md` (class and method design), `data.md` (types, tables, strings), `dynpro.md` (screens).
+> Language, statements, screen code — and "Version: what is NOT in 7.50".
+> Related: `formatting.md` (line length, wrapping, alignment, case, indentation), `naming.md` (names), `booleans.md` (conditions, built-ins), `classes.md` (class and method design), `data.md` (types, tables, strings), `dynpro.md` (screens).
 - **[info]** ABAP 7.50, unless stated otherwise.
-- **[P3]** **Line length < 120 characters** — wrap long expressions.
-- **[P3]** Functional constructs: `DATA(...)`, `VALUE #()`, `CORRESPONDING #()`, `NEW`, `COND`, `SWITCH`, `REDUCE`.
+- **[P3]** Functional constructs: `DATA(...)`, `VALUE #()`, `CORRESPONDING #()`, `NEW`, `COND`, `SWITCH`, `REDUCE`, `LET` (expression-local bindings; reuse pure calculations, not multi-step logic).
 - **[P3]** In new or touched code prefer the modern 7.50 statement over its obsolete or procedural equivalent (inline `DATA(...)`, constructor and table expressions, string templates, escaped Open SQL host variables), as long as behavior and the inferred type stay clear; do not mechanically modernize untouched legacy code — keep assignment paths, initial values, exception flow and API contracts.
 - **[P3]** **No mixing of equivalent spellings** — pick one alternative per construct and use it consistently (comparison operators `=`/`<>` vs `EQ`/`NE`; modern vs legacy statement variants, see the next bullet).
 - **[P3]** **No obsolete statements** — where 7.50 has a modern replacement, use it (ABAPDocu "Obsolete Language Elements", Clean ABAP). Concrete replacements — in this section (`MOVE` → `=`, `CREATE OBJECT` → `NEW`), in `data.md` (`MOVE-CORRESPONDING`, `TABLES`/`NODES`/`WITH HEADER LINE`), `itab.md` (`REFRESH` → `CLEAR`) and `open-sql.md` (unescaped host variables).
@@ -42,30 +41,3 @@ The skill targets ABAP 7.50. These features look like 7.40/7.50 but are unavaila
 - SQL built-ins `tstmp_add_seconds( )`/`tstmp_seconds_between( )`/`tstmp_is_valid( )` — not part of the 7.50 built-in functions (added later, HANA context); in 7.50 stay on `cl_abap_tstmp`/`CONVERT TIME STAMP` (see `data.md`).
 - Regular-expression dialect `pcre` (in `regex`/`replace`/`find` conditions) — from 7.55; in 7.50 only POSIX `regex`.
 - XCO (`xco_cp=>...`) and RAP (service definitions/bindings) — not in NetWeaver 7.50 (they ship with ABAP Cloud and on-premise ABAP Platform 2021+/S/4HANA 2021+, see `odata.md`); in a 7.50 target do not propose them.
-
-# Formatting
-
-- **[P1]** No chained operational statements (`CATCH:`, `WHEN:`, `SELECT`/`UPDATE` chains): each chain element is a separate statement — `CATCH: cx_a, cx_b, cx_c.` is `CATCH cx_a. CATCH cx_b. CATCH cx_c.` and only the last block gets the handler code (the first two catch nothing); `UPDATE scustom SET: f1 = ..., f2 = ... WHERE id = ...` is two `UPDATE`s — the first without a `WHERE` changes all rows. Write one statement per line; exceptions into one block — `CATCH cx_a cx_b cx_c.` (ABAPDocu "Chained Statements"). <!-- rule: no-chained-statements -->
-- **[P3]** No chains in up-front declarations (`DATA:`/`TYPES:`/`CONSTANTS:`/`FIELD-SYMBOLS:`): one declaration per statement; a chain is allowed only for deliberately related declarations and for `TYPES: BEGIN OF … END OF` (Clean ABAP: "Do not chain up-front declarations").
-- **[P2]** No chained assignments `a = b = c` — in ABAP this is a **multiple assignment** (the value of `c` is assigned to both `b` and `a`), not a comparison and not an associative chain in the C sense; an inline declaration `DATA(...)` cannot be the destination of a chain. Write separate statements — a chain hides the data flow.
-- **[P3]** One blank line to separate logical blocks **inside a method**. Between top-level elements of a class the formatter puts 2–3 blank lines (`ENDMETHOD` → `METHOD`, end of `DEFINITION` → `IMPLEMENTATION`) — that is normal, do not compress to one.
-- **[P3]** Close brackets at the end of the line.
-- **[P3]** **Wrap a call chain (`->`) by `)->`**: the closing bracket of the current call and the arrow of the next — together, do not leave `)` at the end of a line separate from `->`.
-- **[P3]** **Case**: keywords — UPPER, everything else (identifiers, type/method/parameter names, fields, built-in functions `lines`/`to_upper`/`xsdbool`) — LOWER. The pretty-printer **can** change the case of identifiers (depends on its setup) — write lower immediately; legacy-upper (`CLASS ZCL_X IMPLEMENTATION.`) — do not flag.
-- **[P3]** **Punctuation**: no space before a comma and period (`TYPE datum.`, not `TYPE datum .`).
-- **[P3]** **Indentation**: spaces, +2/level; `METHOD`/`ENDMETHOD` — column 0, no leading spaces; no tabs. Write by convention immediately — the diff to abapGit code is clean, do not fight the formatter.
-- **[P3]** **Team formatter settings**: use the team's pretty-printer settings, do not bring your own; do not mass-reformat other people's code — a reformatting diff hides the actual change and blocks the review.
-- **[info]** The `!`-escape before a parameter name in `METHODS`/`INTERFACES` — placed by the ABAP pretty printer (case protection); do not add by hand, it is normal in exports.
-- **[P3]** **SELECT formatting**: fields from `SELECT`/`WHERE`/`JOIN` — each on its own line, field names one under another (aligned into a column). `ON` — on its own line at the level of `AND`, condition fields in the column:
-  ```abap
-  SELECT
-    a~pernr,
-    b~endda
-    FROM pa0001 AS a
-    INNER JOIN pa0007 AS b
-      ON  b~pernr = a~pernr
-      AND b~begda <= @lv_date AND b~endda >= @lv_date
-    WHERE a~pernr = @lv_pernr
-    INTO @DATA(ls_wa).
-  ENDSELECT.
-  ```

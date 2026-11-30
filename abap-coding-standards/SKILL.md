@@ -8,15 +8,15 @@ metadata:
   kind: skill
   author: e.filippovskih@vk.team
   tags:
-    - abap
-    - clean-abap
-    - sap
-    - review
+  - abap
+  - clean-abap
+  - sap
+  - review
   scope: personal
   team: ""
   project: ""
   targets:
-    - personal
+  - personal
 ---
 
 # ABAP — rules and constraints
@@ -33,6 +33,7 @@ metadata:
 
 ## Refactoring legacy
 - **[behavior]** Leave touched code cleaner with small changes, not a broad migration. New code follows this skill; untouched legacy keeps its style. Agree with the team before refactoring shared code.
+- **[behavior]** If the user names an existing object as a style reference, inspect it and follow its mechanical conventions (call layout, parameter naming, alignment, wrapping and indentation) for the requested code. This local reference overrides generic style preferences; do not copy unrelated legacy constructs or weaken behavior/API rules.
 
 ## Priorities — severity levels on review
 
@@ -62,7 +63,8 @@ The report: findings in severity order, then what was covered and not.
 Look beyond the checklist for races, wrong call order/results, lost states, edge cases, silent failures, extra side effects and unset status. Assign each finding P0–P3 and give a concrete fix.
 
 ## Finding sources
-- **[behavior]** In doubt about an API, standard SAP behavior, the semantics of an FM/class/infotype, syntax or ABAP limits — check the documentation first, with network access: SAP Help Portal / ABAPDocu / SAP Notes, then Stack Overflow / SAP Community. Do not invent.
+- **[behavior]** In doubt about an API, standard SAP behavior, the semantics of an FM/class/infotype, syntax or ABAP limits — check the documentation before answering. Order of sources: first what is **available locally** (the target system's own texts — SE11/SE37/SE80, ABAPDocu or a documentation copy on disk, the repository's docs and exported sources); if the answer is not there and the network is reachable — the internet (SAP Help Portal / ABAPDocu / SAP Notes, then Stack Overflow / SAP Community). Do not invent.
+- **[behavior]** When neither a local source nor the network is available, do not guess: say which claim is unverified, what would confirm it, and ask — a rule stated from memory is worse than a stated gap.
 
 ## Context — don't invent
 - **[behavior]** Do not invent DDIC structures/tables/interfaces/classes/FMs, fields and signatures. No definition or not enough context (inheritance hierarchy, BAdI points) — **ask a clarifying question** before writing code.
@@ -79,7 +81,7 @@ Look beyond the checklist for races, wrong call order/results, lost states, edge
 - **[behavior]** abapGit sources use UTF-8 + LF and direct Cyrillic. Rewrite legacy cp1251/CRLF files entirely via Write.
 - **[behavior]** Before editing a report that is clearly a merged/generated build artifact (for example, it contains abapmerge markers), locate and edit its source components, then regenerate the artifact. Do not treat the generated file's one-object layout as the source architecture. If the standalone report itself is the maintained source of truth, or the user explicitly asks to patch only the artifact, edit it directly; if the source cannot be identified, ask before changing the generated output.
 - **[behavior]** Edit `.abap` files with your own file-editing tools — never through shell text utilities (`iconv`/`sed`/`awk` on unix, PowerShell/cmd on Windows). Local syntax check is unavailable — activation happens in SAP; say so in the output.
-- **[behavior]** Every ABAP source identifier (types included) is limited to 30 characters (`reference/naming.md`). Declare locals near first use; prefer inline `DATA(...)` for functional `RETURNING` results, class references with an inferable producer (`NEW`, factory return), and fully typed `IMPORTING` outputs of standalone method calls. Keep explicit `TYPE REF TO` where the reference is assigned across paths, may intentionally remain initial, or the output type is generic; `CHANGING` and `CALL FUNCTION` outputs stay explicitly typed. Prefer positional method-call syntax when the signature permits and it remains clear; see `reference/data.md`, `reference/signatures.md`. Do not mass-migrate legacy code.
+- **[behavior]** Every ABAP source identifier (types included) is limited to 30 characters (`reference/naming.md`). Declare locals near first use; prefer inline `DATA(...)` for functional `RETURNING` results, class references with an inferable producer (`NEW`, factory return), and fully typed `IMPORTING` outputs of standalone method calls. Keep explicit `TYPE REF TO` where the reference is assigned across paths, may intentionally remain initial, or the output type is generic; `CHANGING` and `CALL FUNCTION` outputs stay explicitly typed. Prefer positional method-call syntax when the signature permits and it remains clear, unless a named style reference or project convention says otherwise; see `reference/data.md`, `reference/signatures.md`. Do not mass-migrate legacy code.
 - **[behavior]** After edits, check the block balance: `METHOD/ENDMETHOD`, `TRY/ENDTRY`, `IF/ENDIF`, `LOOP/ENDLOOP`, `CASE/ENDCASE`, `DO/ENDDO`.
 - **[P3]** SE24 adds a `* <SIGNATURE>` method header; an abapGit export has none — do not expect or remove it.
 - **[behavior]** A table field symbol needs an explicit `FIELD-SYMBOLS ... TYPE ANY/STANDARD TABLE` near its binding — inline `FIELD-SYMBOL(...)` cannot express a table type (`reference/dynamic-rtti.md`).
@@ -90,12 +92,14 @@ Open only the file for the topic at hand:
 | When the task touches… | Open |
 |------------------------|------|
 | Errors, exceptions, LUW/COMMIT, locks, update task, logging | `errors.md`, `luw.md`, `logging.md` |
+| Assignments and type conversions, `CONV`/`EXACT` | `conversions.md` |
 | Money and counters, dates and times, strings and texts | `numbers.md`, `datetime.md`, `strings.md` |
 | Types, variables, references, structures | `data.md` |
 | Tables, database access, table keys | `itab.md`, `open-sql.md`, `ldb.md`, `ddic.md` |
 | HR: PA master data, PD/OM, payroll | `hr-pa.md`, `hr-pa-write.md`, `hr-pa-write-dispatch.md`, `hr-pd.md`, `hr-pd-msg-buffer.md`, `hr-pd-write.md`, `hr-payroll.md` |
 | Classes, signatures, method design, tests | `classes.md`, `signatures.md`, `testing.md` |
-| Language, names, conditions, formatting | `style.md`, `naming.md`, `booleans.md` |
+| Language, names, conditions | `style.md`, `naming.md`, `booleans.md` |
+| Statement layout, wrapping, parameter alignment, case | `formatting.md` |
 | Security and authorization | `security.md` |
 | Output: ALV, classic screens | `alv.md`, `dynpro.md` |
 | Files, integration, parallel, dynamic code, CDS/OData | `files-io.md`, `integration.md`, `parallel.md`, `dynamic-rtti.md`, `cds-amdp.md`, `odata.md`, `odata-v4.md` |
