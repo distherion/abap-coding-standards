@@ -9,7 +9,7 @@
 
 - **[P1]** `CURR`/`QUAN` copied between fields of different length/decimals loses value silently — no error, no dump: `p LENGTH 8 DECIMALS 2` into `p LENGTH 6 DECIMALS 0` drops the fraction. Align the types, or convert explicitly — `EXACT` raises `CX_SY_CONVERSION_ROUNDING`/`CX_SY_CONVERSION_OVERFLOW` instead of truncating quietly (see the `EXACT` rule below). <!-- rule: curr-quan-silent-loss -->
 
-- **[P3]** Conversions — explicit: `CONV #( )`/`CONV type( )` or string templates `|{ lv_num }|`; do not rely on implicit ones — `i` from `p` rounds commercially (e.g. `1.6 → 2`), overflow raises `CX_SY_CONVERSION_OVERFLOW`. An explicit conversion gives a catchable exception where the implicit one does not always.
+- **[P3]** Use `CONV` when an expression needs an explicit result type or to control an intermediate calculation/comparison type; it does not make a lossy conversion safe. Ordinary assignments already apply ABAP's conversion rules, and `CONV` does not uniformly change whether a conversion error is catchable. For lossless conversion and text formatting, see `conversions.md`.
 
 - **[P2]** A `CURR`/`QUAN` field must have a reference field — a `CUKY`/`UNIT` column in the same table/structure.
 
@@ -32,7 +32,7 @@
 
 - **[P1]** Inline `DATA(x) = lv_packed + 1` with a `p` operand gives `p LENGTH 8 DECIMALS 0` — the fraction is lost. For fractions declare the type explicitly: `DATA(x) TYPE p LENGTH 8 DECIMALS 2`. <!-- rule: inline-packed-loses-fraction -->
 
-- **[P1]** `EXACT` on digit loss: `CX_SY_CONVERSION_ROUNDING` (fraction/digits lost), `CX_SY_CONVERSION_OVERFLOW` (overflow) — catch it or guarantee the range. In a typed assignment, `EXACT #( source )` infers the target type and still enforces lossless conversion; unlike `CONV`, it raises on truncation/rounding. See [EXACT](https://help.sap.com/doc/abapdocu_750_index_htm/7.50/en-US/abenconstructor_expression_exact.htm). <!-- rule: exact-digit-loss -->
+- **[P1]** `EXACT` on numeric digit loss: rounding/truncation raises a conversion exception (for example `CX_SY_CONVERSION_ROUNDING`); overflow raises `CX_SY_CONVERSION_OVERFLOW` — catch it or guarantee the range. In a typed assignment, `EXACT #( source )` checks the conversion to the target type; unlike `CONV`, it rejects data loss. It is not a blanket validation of compatible values; see `conversions.md` and [EXACT](https://help.sap.com/doc/abapdocu_750_index_htm/7.50/en-US/abenconstructor_expression_exact.htm). <!-- rule: exact-digit-loss -->
 
 - **[info]** `cl_abap_math` — numeric limits (`min_*`/`max_*` per type, e.g. `cl_abap_math=>min_int4`, `=>max_decfloat34`); the mathematical constants `pi`/`e` are **not** in the 7.50 class — use `acos( -1 )`. Built-in function inventory — `booleans.md`.
 
