@@ -46,7 +46,7 @@ metadata:
 
 **Markers:** `[P#]` denotes finding severity; `[info]` is verified context, not a finding; `[behavior]` guides the agent, not code review. `**does not exist:**` marks a verifiable negative API claim.
 
-**Citing rules:** cite `file.md:line`; for P0/P1 also name the trailing `rule:` slug (it is not a link). Cite code evidence by object, never source line.
+**Citing rules:** cite the trailing `rule:` slug (`rule:<slug>`); every rule has one. Line numbers are display only. Cite code evidence by object, never source line.
 
 ## Review flow
 1. Verify references and logic ("Context — don't invent", "Logic above rules").
@@ -69,7 +69,7 @@ Look beyond the checklist for races, wrong call order/results, lost states, edge
 ## Context — don't invent
 - **[behavior]** Do not invent DDIC structures/tables/interfaces/classes/FMs, fields and signatures. No definition or not enough context (inheritance hierarchy, BAdI points) — **ask a clarifying question** before writing code.
 - **[behavior]** Verify actual method/component names against the code, not by assumption.
-- **[behavior]** **On review, verify every reference against its definition in the repo, do not trust what is written**: `MESSAGE eNNN(class)` ↔ `.msag.xml` (number exists, `&1..&4` matches `WITH`; a stale number is P2, `errors.md:32`); class/interface/FM/method names ↔ the declaration (`.clas.abap`/`.intf.abap`/`.fugr.*`/`.prog.*`); fields/components ↔ `TYPES`/`.tabl.xml`; call signature ↔ method declaration. A mismatch is P0–P2; no definition — "context missing, verify", do not assume.
+- **[behavior]** **On review, verify every reference against its definition in the repo, do not trust what is written**: `MESSAGE eNNN(class)` ↔ `.msag.xml` (number exists, `&1..&4` matches `WITH`; a stale number is P2, `rule:message-reference-resolves`); class/interface/FM/method names ↔ the declaration (`.clas.abap`/`.intf.abap`/`.fugr.*`/`.prog.*`); fields/components ↔ `TYPES`/`.tabl.xml`; call signature ↔ method declaration. A mismatch is P0–P2; no definition — "context missing, verify", do not assume.
 
 ## Automated checks
 - **[behavior]** Run available analyzers (ATC in SAP; abaplint/code pal/abapOpenChecks/Sonar on exports), then manually review logic, races and LUW.
@@ -79,33 +79,33 @@ Look beyond the checklist for races, wrong call order/results, lost states, edge
 ## Local editing of `.abap` files
 
 - **[behavior]** abapGit sources use UTF-8 + LF and direct Cyrillic. Rewrite legacy cp1251/CRLF files entirely via Write.
-- **[behavior]** Before editing a report that is clearly a merged/generated build artifact (for example, it contains abapmerge markers), locate and edit its source components, then regenerate the artifact. Do not treat the generated file's one-object layout as the source architecture. If the standalone report itself is the maintained source of truth, or the user explicitly asks to patch only the artifact, edit it directly; if the source cannot be identified, ask before changing the generated output.
-- **[behavior]** Edit `.abap` files with your own file-editing tools — never through shell text utilities (`iconv`/`sed`/`awk` on unix, PowerShell/cmd on Windows). Local syntax check is unavailable — activation happens in SAP; say so in the output.
-- **[behavior]** Every ABAP source identifier (types included) is limited to 30 characters (`reference/naming.md`). Declare locals near first use; prefer inline `DATA(...)` for functional `RETURNING` results, class references with an inferable producer (`NEW`, factory return), and fully typed `IMPORTING` outputs of standalone method calls. Keep explicit `TYPE REF TO` where the reference is assigned across paths, may intentionally remain initial, or the output type is generic; `CHANGING` and `CALL FUNCTION` outputs stay explicitly typed. Prefer positional method-call syntax when the signature permits and it remains clear, unless a named style reference or project convention says otherwise; see `reference/data.md`, `reference/signatures.md`. Do not mass-migrate legacy code.
+- **[behavior]** Before editing a merged/generated build artifact (e.g. abapmerge markers), locate and edit its source components, then regenerate it. Do not take the generated one-object layout as the source architecture. If the standalone report is the source of truth, or the user explicitly asks to patch only the artifact, edit it directly; if the source cannot be identified, ask first.
+- **[behavior]** Edit `.abap` with your editing tools — never via shell text utils (`iconv`/`sed`/`awk` on unix, PowerShell/cmd on Windows); scripts only propose outside the tree. No local syntax check — activation happens in SAP; say so in the output.
+- **[behavior]** Identifiers/types max 30 chars (`reference/naming.md`). Declare locals near first use; prefer inline `DATA(...)` for functional `RETURNING` results, inferable class refs (`NEW`, factory), typed `IMPORTING` outputs of standalone calls, one-off downcasts (`CAST`), and empty typed locals (`VALUE tt( )`). Explicit `TYPE` stays for work areas across paths/loops and generic types; `CHANGING`/`CALL FUNCTION` outputs stay explicit. Prefer positional calls; see `reference/data.md`, `reference/signatures.md`. Do not mass-migrate legacy code.
 - **[behavior]** After edits, check the block balance: `METHOD/ENDMETHOD`, `TRY/ENDTRY`, `IF/ENDIF`, `LOOP/ENDLOOP`, `CASE/ENDCASE`, `DO/ENDDO`.
+- **[behavior]** After extracting a method, verify moved-body identifiers are its parameters/locals/attributes and calls pass required parameters. Per-method check (ABAP has no block scope): no duplicate declarations (`DATA(x)`, `FIELD_SYMBOL(<x>)`, `FIELD_SYMBOLS <x>`); every local reference resolves in that method; no predicate function (`line_exists`/`contains`/`matches`) as a comparison operand (`rule:predicate-function-not-a-value`). A file-wide unresolved-name count is not this check.
 - **[P3]** SE24 adds a `* <SIGNATURE>` method header; an abapGit export has none — do not expect or remove it.
-- **[behavior]** A table field symbol needs an explicit `FIELD-SYMBOLS ... TYPE ANY/STANDARD TABLE` near its binding — inline `FIELD-SYMBOL(...)` cannot express a table type (`reference/dynamic-rtti.md`).
+- **[behavior]** A table field symbol needs explicit `FIELD-SYMBOLS ... TYPE ANY/STANDARD TABLE` only for a generic memory area — `(name)`, `dref->*` (`TYPE REF TO data`), `COMPONENT ... OF STRUCTURE`; a static typed source keeps its table type inline (`reference/dynamic-rtti.md`). Generic table formal + index access → `TYPE INDEX TABLE`, not `ANY TABLE`/`HASHED TABLE` (`reference/signatures.md`, `rule:any-table-index-op`).
 
 ## Reference map
 Open only the file for the topic at hand:
 
 | When the task touches… | Open |
 |------------------------|------|
-| Errors, exceptions, LUW/COMMIT, locks, update task, logging | `errors.md`, `luw.md`, `logging.md` |
+| Errors, exceptions, LUW/COMMIT, locks, update task, logging | `errors.md`, `errors-handling.md`, `luw.md`, `logging.md` |
 | Assignments and type conversions, `CONV`/`EXACT` | `conversions.md` |
 | Money and counters, dates and times, strings and texts | `numbers.md`, `datetime.md`, `strings.md` |
-| Types, variables, references, structures | `data.md` |
-| Tables, database access, table keys | `itab.md`, `open-sql.md`, `ldb.md`, `ddic.md` |
+| Types, variables, references, structures | `data.md`, `references.md`, `structures.md`, `expressions.md` |
+| Tables, database access, table keys | `itab.md`, `itab-operations.md`, `open-sql.md`, `ldb.md`, `ddic.md` |
 | HR: PA master data, PD/OM, payroll | `hr-pa.md`, `hr-pa-write.md`, `hr-pa-write-dispatch.md`, `hr-pd.md`, `hr-pd-msg-buffer.md`, `hr-pd-write.md`, `hr-payroll.md` |
-| Classes, signatures, method design, tests | `classes.md`, `signatures.md`, `testing.md` |
+| Classes, signatures, method design, tests | `classes.md`, `class-pool.md`, `signatures.md`, `signatures-calls.md`, `testing.md` |
 | Language, names, conditions | `style.md`, `naming.md`, `booleans.md` |
-| Statement layout, wrapping, parameter alignment, case | `formatting.md` |
+| Statement layout, wrapping, parameter alignment, case | `formatting.md`, `formatting-details.md` |
 | Security and authorization | `security.md` |
-| Output: ALV, classic screens | `alv.md`, `dynpro.md` |
-| Files, integration, parallel, dynamic code, CDS/OData | `files-io.md`, `integration.md`, `parallel.md`, `dynamic-rtti.md`, `cds-amdp.md`, `odata.md`, `odata-v4.md` |
+| Output: ALV, classic screens | `alv.md`, `dynpro.md`, `report-events.md` |
+| Files, integration, parallel, dynamic code, CDS/OData | `files-io.md`, `integration.md`, `enhancements.md`, `parallel.md`, `dynamic-rtti.md`, `cds-amdp.md`, `odata.md`, `odata-v4.md` |
+
+Большие и многосоставные reference-файлы читай по разделам: оглавление — `reference/_sections.md`, нужный заголовок ищи через `grep -n '^#' reference/<file>`.
 
 ## Out of scope
-No rule covers these topics — do not improvise: say what is missing and verify against SAP documentation ("Finding sources"): output forms (Smart Forms, SAPscript, Adobe Forms), IDoc/ALE (partner profiles, `IDOC_INBOUND_*`, HRMD_A), classic user exits (CMOD/SMOD — a BAdI **is** covered in `integration.md`), Web Dynpro, Fiori/SAPUI5, BW/analytics.
-
-## Editing this skill
-`SKILL.md` is always in context; the rules live in `reference/*.md`. Before editing, read `MAINTENANCE.md` (the invariants). The checker is not shipped with the skill: when you have it, run its checks after an edit (slugs, pointers, reference map, near-duplicates) plus the self-test that proves each check still fires; without it, verify those invariants by hand.
+No rule covers these topics — do not improvise: say what is missing and verify against SAP documentation ("Finding sources"): output forms (Smart Forms, SAPscript, Adobe Forms), IDoc/ALE (partner profiles, `IDOC_INBOUND_*`, HRMD_A), classic user exits (CMOD/SMOD — a BAdI **is** covered in `integration.md`, source/function/class enhancements — in `enhancements.md`), Web Dynpro, Fiori/SAPUI5, BW/analytics.
