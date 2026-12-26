@@ -20,8 +20,12 @@ AI-агентов: стандарты написания кода, Open SQL, LUW
   документации SAP, с реальными ошибками из практики и неочевидными деталями API.
 - **Проверка по серьёзности.** Каждое правило помечено `[P0]`–`[P3]`, поэтому агент
   выдаёт замечания в порядке важности (сначала серьёзные, потом мелочи).
-- **Загрузка по требованию.** Правила разбиты по темам в `reference/*.md`; агент
-  открывает только файл нужной темы, а не весь список правил целиком.
+- **Загрузка по требованию.** Правила разбиты по темам в 46 файлах `reference/*.md`;
+  агент открывает только файл нужной темы, а не весь список правил целиком.
+  `reference/_sections.md` индексирует разделы больших файлов, чтобы читать их
+  выборочно, а не целиком.
+- **Устойчивые ссылки на правила.** Каждое правило имеет уникальный `rule:<slug>`,
+  поэтому замечания и перекрёстные ссылки остаются корректными при перестановке файлов.
 - **Независимость от инструмента.** Чистый Markdown — работает в Claude Code, OpenCode,
   Codex, Cursor и любом LLM через system prompt.
 
@@ -34,6 +38,7 @@ AI-агентов: стандарты написания кода, Open SQL, LUW
 | `[P0]`–`[P3]` | Серьёзность замечания при проверке (P0 = блокер … P3 = стиль) |
 | `[info]`  | Факт/справка (синтаксис, платформа, лимиты имён); не замечание |
 | `[behavior]` | Инструкция агенту (как искать, когда спрашивать); не замечание |
+| `<!-- rule: <slug> -->` | Уникальный устойчивый идентификатор правила; ссылаться как `rule:<slug>` |
 
 Замечания проверки выводятся в порядке P0 → P3:
 
@@ -88,47 +93,61 @@ cp -r abap-coding-standards .opencode/skills/              # на уровне �
 
 ```
 abap-coding-standards/
-├── README.md            # документация (англ.)
-├── README.ru.md         # документация (рус.)
-├── LICENSE              # MIT
+├── README.md             # документация (англ.)
+├── README.ru.md          # документация (рус.)
+├── CONTRIBUTING.md       # как сообщать о проблемах и открывать PR
+├── LICENSE               # MIT
 └── abap-coding-standards/             # сам навык — на английском
-    ├── SKILL.md         # точка входа и процесс проверки
-    ├── MAINTENANCE.md   # как поддерживается навык (инварианты, рантаймы)
-    └── reference/       # файлы по темам, лениво подгружаются
-        ├── errors.md        # обработка ошибок, исключения, LUW/ENQUEUE/COMMIT
-        ├── luw.md           # LUW: update task, V1/V2, SET UPDATE TASK LOCAL
-        ├── logging.md       # логирование (cl_reca_message_list, Application Log)
-        ├── data.md          # типы, переменные, ссылки, структуры
-        ├── numbers.md       # деньги, арифметика, округление, переполнение
-        ├── datetime.md      # даты, время, временные метки, часовые пояса
-        ├── strings.md       # строки, текст, срезы, шаблоны
-        ├── itab.md          # внутренние таблицы
-        ├── booleans.md      # булевы значения, условия, встроенные функции
-        ├── open-sql.md      # Open SQL, производительность, buffer, client, JOIN
-        ├── ldb.md           # логические БД (LDB-PNP/PNPCE/PCH), чтение инфотипов HR/OM
-        ├── security.md      # безопасность, динамический SQL, авторизация, инфотипы HR
-        ├── hr-pa.md             # HR PA: мастер-данные, фреймворк, чтение, контейнеры
-        ├── hr-pa-write.md       # HR PA: путь записи — trial/flush, блокировки, сообщения
+    ├── SKILL.md          # точка входа, процесс проверки, карта reference
+    ├── MAINTENANCE.md    # как поддерживается навык (инварианты, рантаймы)
+    └── reference/        # 46 файлов по темам + индекс разделов, лениво подгружаются
+        ├── _sections.md            # индекс разделов больших reference-файлов
+        ├── alv.md                  # вывод через ALV (SAP List Viewer), классические списки
+        ├── booleans.md             # булевы значения, условия, встроенные функции
+        ├── cds-amdp.md             # CDS Views, AMDP (SQLScript)
+        ├── class-pool.md           # пул классов, локальные/глобальные классы, CCDEF/CCIMP, конструкторы
+        ├── classes.md              # классы, проектирование методов, DI
+        ├── conversions.md          # присваивания и преобразования, CONV/EXACT, представление значений
+        ├── data.md                 # типы, переменные, ссылки, структуры
+        ├── datetime.md             # даты, время, временные метки, часовые пояса
+        ├── ddic.md                 # словарь данных: ключи таблиц, буферизация, append-структуры, домены/DE
+        ├── dynamic-rtti.md         # динамическое программирование, RTTI/RTTS
+        ├── dynpro.md               # классические экраны Dynpro: PBO/PAI, CHAIN/FIELD, LOOP AT SCREEN
+        ├── enhancements.md         # enhancement points/sections, неявные опции, переключатели
+        ├── errors-handling.md      # проверки результатов, catch, resumable exceptions
+        ├── errors.md               # обработка ошибок, исключения, LUW/ENQUEUE/COMMIT
+        ├── expressions.md          # ловушки выразительного ABAP (COND/SWITCH/REDUCE/VALUE)
+        ├── files-io.md             # файловый I/O (DATASET, gui_upload/download, sXML, email, Excel)
+        ├── formatting.md           # форматирование: длина строки, переносы, вызовы и параметры
+        ├── formatting-details.md   # детали форматирования: цепочки, регистр, пунктуация, SELECT
+        ├── hr-pa.md                # HR PA: мастер-данные, фреймворк, чтение, контейнеры
+        ├── hr-pa-write.md          # HR PA: путь записи — trial/flush, блокировки, сообщения
         ├── hr-pa-write-dispatch.md # HR PA: путь записи — маппинг NITF vs OITF, LUW на вызов
-        ├── hr-pd.md             # HR PD/OM: объектный слой — чтение, экземпляры, связи
-        ├── hr-pd-msg-buffer.md  # HR PD/OM: сообщения, буфер/memento, авторизация
-        ├── hr-pd-write.md       # HR PD/OM: путь записи — объектный слой, dispatch BL
-        ├── hr-payroll.md        # HR: результаты расчёта, RGDIR, чтение кластеров
-        ├── classes.md           # классы, проектирование методов, DI
-        ├── signatures.md        # сигнатуры методов/FM, передача параметров, вызовы
-        ├── testing.md           # ABAP Unit: принципы, тест-классы, двойники, assertion
-        ├── parallel.md      # параллелизм, bgRFC/aRFC, фоновые задания
-        ├── cds-amdp.md      # CDS Views, AMDP (SQLScript)
-        ├── dynamic-rtti.md  # динамическое программирование, RTTI/RTTS
-        ├── style.md         # язык и стиль, форматирование, "Version" (чего нет в 7.50)
-        ├── naming.md        # имена и идентификаторы
-        ├── ddic.md          # словарь данных: ключи таблиц, буферизация, append-структуры, домены/DE
-        ├── odata.md         # OData (SEGW / Gateway)
-        ├── odata-v4.md      # особенности OData v4 (SEGW V4)
-        ├── files-io.md      # файловый I/O (DATASET, gui_upload/download, кодировки, JSON/XML)
-        ├── integration.md   # batch input (BDC), память, BAdI, RFC/HTTP
-        ├── alv.md           # вывод через ALV (SAP List Viewer), классические списки
-        └── dynpro.md        # классические экраны Dynpro: PBO/PAI, CHAIN/FIELD, LOOP AT SCREEN
+        ├── hr-payroll.md           # HR: результаты расчёта, RGDIR, чтение кластеров
+        ├── hr-pd.md                # HR PD/OM: объектный слой — чтение, экземпляры, связи
+        ├── hr-pd-msg-buffer.md     # HR PD/OM: сообщения, буфер/memento, авторизация
+        ├── hr-pd-write.md          # HR PD/OM: путь записи — объектный слой, dispatch BL
+        ├── integration.md          # batch input (BDC), память, BAdI, RFC/HTTP
+        ├── itab.md                 # внутренние таблицы: объявления и операторы
+        ├── itab-operations.md      # внутренние таблицы: операции, циклы, доступ
+        ├── ldb.md                  # логические БД (LDB-PNP/PNPCE/PCH), чтение инфотипов HR/OM
+        ├── logging.md              # логирование (cl_reca_message_list, Application Log)
+        ├── luw.md                  # LUW: update task, V1/V2, SET UPDATE TASK LOCAL
+        ├── naming.md               # имена и идентификаторы
+        ├── numbers.md              # деньги, арифметика, округление, переполнение
+        ├── odata.md                # OData (SEGW / Gateway)
+        ├── odata-v4.md             # особенности OData v4 (SEGW V4)
+        ├── open-sql.md             # Open SQL, производительность, buffer, client, JOIN
+        ├── parallel.md             # параллелизм, bgRFC/aRFC, фоновые задания
+        ├── references.md           # ссылочные переменные, IS BOUND, касты, время жизни
+        ├── report-events.md        # отчёты и блоки событий, экран выбора, SUBMIT
+        ├── security.md             # безопасность, динамический SQL, авторизация, инфотипы HR
+        ├── signatures.md           # сигнатуры методов/FM, передача параметров
+        ├── signatures-calls.md     # вызовы методов, доступ к общим таблицам, IS SUPPLIED
+        ├── strings.md              # строки, текст, срезы, шаблоны
+        ├── structures.md           # структуры, CORRESPONDING, конструкторы
+        ├── style.md                # язык и стиль, "Version" (чего нет в 7.50)
+        └── testing.md              # ABAP Unit: принципы, тест-классы, двойники, assertion
 ```
 
 ## Источники
