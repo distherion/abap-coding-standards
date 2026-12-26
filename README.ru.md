@@ -3,7 +3,7 @@
 **Стандарты написания кода ABAP 7.50 — навык для написания и проверки классических программ ABAP с помощью AI-агентов.**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![GitHub release](https://img.shields.io/github/v/release/distherion/abap-coding-standards)](https://github.com/distherion/abap-coding-standards/releases)
+[![GitHub release](https://img.shields.io/badge/release-v1.7.0-blue)](https://github.com/distherion/abap-coding-standards/releases/tag/v1.7.0)
 
 [Русский](README.ru.md) | [English](README.md)
 

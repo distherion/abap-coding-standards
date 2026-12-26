@@ -3,7 +3,7 @@
 **ABAP 7.50 coding standards — a skill for writing and reviewing classic ABAP code with AI agents.**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![GitHub release](https://img.shields.io/github/v/release/distherion/abap-coding-standards)](https://github.com/distherion/abap-coding-standards/releases)
+[![GitHub release](https://img.shields.io/badge/release-v1.7.0-blue)](https://github.com/distherion/abap-coding-standards/releases/tag/v1.7.0)
 
 [Русский](README.ru.md) | [English](README.md)
 
