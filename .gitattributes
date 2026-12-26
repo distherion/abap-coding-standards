@@ -1,0 +1,2 @@
+# Maintenance scripts are external tooling, not part of the skill.
+*.py linguist-vendored
