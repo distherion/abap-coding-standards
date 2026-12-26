@@ -4,7 +4,7 @@ Not loaded with `SKILL.md` — read it before editing the skill, and run the che
 
 `SKILL.md` is always in context; the rules live in `reference/*.md`. The checker is not shipped with the skill: when you have it, run its checks after an edit (slugs, pointers, reference map, near-duplicates) plus the self-test that proves each check still fires; without it, verify those invariants by hand.
 
-The checker is **not part of the skill**: it lives next to it in the repo that hosts this one (skill = what a runtime loads and what somebody copies; a copied skill should not carry a checker it cannot run). Commands below are run from the repo root.
+The checker is **not part of the skill**: keep it in your own tooling outside the skill folder (skill = what a runtime loads and what somebody copies; a copied skill should not carry a checker it cannot run). Commands below are run from the repo root.
 
 Exit code `0` — the invariants below hold; non-zero — the failure is printed. The checker never edits anything: a self-test breaks one invariant at a time in a copy under a temp dir and requires the matching problem back. A check that has silently stopped firing is the one failure a checker cannot report about itself, so every invariant has a fixture; a new invariant is not done until its fixture exists — a check that reports a **note** rather than a failure takes its fixture the same way.
 
