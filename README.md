@@ -20,8 +20,12 @@ parallelism, CDS/AMDP, OData, file I/O and integration.
   SAP documentation, with real-world pitfalls and non-obvious API details.
 - **Severity-aware reviews.** Every rule is tagged `[P0]`–`[P3]` so the agent reports
   findings in order of importance (blockers first, minor style notes last).
-- **Load on demand.** Rules are split into `reference/*.md` by topic; the agent
-  opens only the file relevant to the current task instead of the whole checklist.
+- **Load on demand.** Rules are split into 46 topic files in `reference/*.md`;
+  the agent opens only the file relevant to the current task instead of the whole
+  checklist. `reference/_sections.md` indexes the sections of large files so they
+  can be read by range rather than in full.
+- **Stable rule citations.** Every rule has a unique `rule:<slug>` identifier, so
+  review findings and cross-file pointers stay valid when files are reorganized.
 - **Tool-independent.** Pure Markdown — works in Claude Code, OpenCode, Codex, Cursor,
   and any LLM via a system prompt.
 
@@ -34,6 +38,7 @@ Rules use explicit markers:
 | `[P0]`–`[P3]` | Severity of a review finding (P0 = blocker … P3 = minor style) |
 | `[info]`      | A fact/reference (syntax, platform, name limits); not a finding |
 | `[behavior]`  | An instruction to the agent (how to search, when to ask); not a finding |
+| `<!-- rule: <slug> -->` | Stable unique identifier of a rule line; cite it as `rule:<slug>` |
 
 Review findings are reported in order P0 → P3:
 
@@ -88,47 +93,61 @@ Paste the relevant `reference/*.md` into the system prompt.
 
 ```
 abap-coding-standards/
-├── README.md            # documentation (English)
-├── README.ru.md         # documentation (Russian)
-├── LICENSE              # MIT
+├── README.md             # documentation (English)
+├── README.ru.md          # documentation (Russian)
+├── CONTRIBUTING.md       # how to report issues and submit PRs
+├── LICENSE               # MIT
 └── abap-coding-standards/             # the skill, in English
-    ├── SKILL.md         # entry point and review workflow
-    ├── MAINTENANCE.md   # how the skill is maintained (invariants, runtimes)
-    └── reference/       # topic files, loaded on demand
-        ├── errors.md        # error handling, exceptions, LUW/ENQUEUE/COMMIT
-        ├── luw.md           # LUW: update task, V1/V2, SET UPDATE TASK LOCAL
-        ├── logging.md       # logging (cl_reca_message_list, Application Log)
-        ├── data.md          # types, variables, references, structures
-        ├── numbers.md       # money, arithmetic, rounding, overflow
-        ├── datetime.md      # dates, times, time stamps, time zones
-        ├── strings.md       # strings, text, slices, patterns
-        ├── itab.md          # internal tables
-        ├── booleans.md      # booleans, conditions, built-in functions
-        ├── open-sql.md      # Open SQL, performance, buffer, client, JOIN
-        ├── ldb.md           # logical databases (LDB-PNP/PNPCE/PCH), HR/OM infotype reads
-        ├── security.md      # security, dynamic SQL, authorization, HR infotypes
+    ├── SKILL.md          # entry point, review workflow, reference map
+    ├── MAINTENANCE.md    # how the skill is maintained (invariants, runtimes)
+    └── reference/        # 46 topic files + section index, loaded on demand
+        ├── _sections.md            # section index for long reference files
+        ├── alv.md                  # output with ALV (SAP List Viewer), classic lists
+        ├── booleans.md             # booleans, conditions, built-in functions
+        ├── cds-amdp.md             # CDS Views, AMDP (SQLScript)
+        ├── class-pool.md           # class pools, local/global classes, CCDEF/CCIMP, constructors
+        ├── classes.md              # classes, method design, DI
+        ├── conversions.md          # assignments and conversions, CONV/EXACT, rendering values
+        ├── data.md                 # types, variables, references, structures
+        ├── datetime.md             # dates, times, time stamps, time zones
+        ├── ddic.md                 # ABAP Dictionary: table keys, buffering, append structures, domains/DE
+        ├── dynamic-rtti.md         # dynamic programming, RTTI/RTTS
+        ├── dynpro.md               # classic Dynpro screens: PBO/PAI, CHAIN/FIELD, LOOP AT SCREEN
+        ├── enhancements.md         # enhancement points/sections, implicit options, switches
+        ├── errors-handling.md      # error checks, catches, resumable exceptions
+        ├── errors.md               # error handling, exceptions, LUW/ENQUEUE/COMMIT
+        ├── expressions.md          # traps of expression-oriented ABAP (COND/SWITCH/REDUCE/VALUE)
+        ├── files-io.md             # file I/O (DATASET, gui_upload/download, sXML, email, Excel)
+        ├── formatting.md           # formatting: line length, wrapping, call/parameter layout
+        ├── formatting-details.md   # formatting details: chains, case, punctuation, SELECT layout
         ├── hr-pa.md                # HR PA master data: framework, read path, containers
         ├── hr-pa-write.md          # HR PA write path: trial/flush, locks, messages
         ├── hr-pa-write-dispatch.md # HR PA write: NITF vs OITF dispatch, LUW per call
+        ├── hr-payroll.md           # HR payroll results, RGDIR, cluster reads
         ├── hr-pd.md                # HR PD/OM object layer: reads, instances, relations
         ├── hr-pd-msg-buffer.md     # HR PD/OM messages, buffer/memento, authorization
         ├── hr-pd-write.md          # HR PD/OM write path: object layer, dispatch BL
-        ├── hr-payroll.md           # HR payroll results, RGDIR, cluster reads
-        ├── classes.md              # classes, method design, DI
-        ├── signatures.md           # method/FM signatures, parameter passing, calls
-        ├── testing.md              # ABAP Unit: principles, test classes, doubles, assertions
-        ├── parallel.md      # parallelism, bgRFC/aRFC, background jobs
-        ├── cds-amdp.md      # CDS Views, AMDP (SQLScript)
-        ├── dynamic-rtti.md  # dynamic programming, RTTI/RTTS
-        ├── style.md         # language and style, formatting, "Version" (what is NOT in 7.50)
-        ├── naming.md        # names and identifiers
-        ├── ddic.md          # ABAP Dictionary: table keys, buffering, append structures, domains/DE
-        ├── odata.md         # OData (SEGW / Gateway)
-        ├── odata-v4.md      # OData v4 (SEGW V4) specifics
-        ├── files-io.md      # file I/O (DATASET, gui_upload/download, encodings, JSON/XML)
-        ├── integration.md   # batch input (BDC), memory, BAdI, RFC/HTTP
-        ├── alv.md           # output with ALV (SAP List Viewer), classic lists
-        └── dynpro.md        # classic Dynpro screens: PBO/PAI, CHAIN/FIELD, LOOP AT SCREEN
+        ├── integration.md          # batch input (BDC), memory, BAdI, RFC/HTTP
+        ├── itab.md                 # internal tables: declarations and statements
+        ├── itab-operations.md      # internal tables: operations, loops, access
+        ├── ldb.md                  # logical databases (LDB-PNP/PNPCE/PCH), HR/OM infotype reads
+        ├── logging.md              # logging (cl_reca_message_list, Application Log)
+        ├── luw.md                  # LUW: update task, V1/V2, SET UPDATE TASK LOCAL
+        ├── naming.md               # names and identifiers
+        ├── numbers.md              # money, arithmetic, rounding, overflow
+        ├── odata.md                # OData (SEGW / Gateway)
+        ├── odata-v4.md             # OData v4 (SEGW V4) specifics
+        ├── open-sql.md             # Open SQL, performance, buffer, client, JOIN
+        ├── parallel.md             # parallelism, bgRFC/aRFC, background jobs
+        ├── references.md           # reference variables, IS BOUND, casts, lifetime
+        ├── report-events.md        # reports and event blocks, selection screen, SUBMIT
+        ├── security.md             # security, dynamic SQL, authorization, HR infotypes
+        ├── signatures.md           # method/FM signatures, parameter passing
+        ├── signatures-calls.md     # method calls, generic table access, IS SUPPLIED
+        ├── strings.md              # strings, text, slices, patterns
+        ├── structures.md           # structures, CORRESPONDING, constructor expressions
+        ├── style.md                # language and style, "Version" (what is NOT in 7.50)
+        └── testing.md              # ABAP Unit: principles, test classes, doubles, assertions
 ```
 
 ## Sources
