@@ -31,22 +31,18 @@ metadata:
 - Unclear — ask.
 - **[behavior]** Project rules and conventions win over this skill. Name each departure; a convention never excuses a wrong result, lost write or authorization bypass.
 
-## Refactoring legacy
-- **[behavior]** Leave touched code cleaner with small changes, not a broad migration. New code follows this skill; untouched legacy keeps its style. Agree with the team before refactoring shared code.
-- **[behavior]** If the user names an existing object as a style reference, inspect it and follow its mechanical conventions (call layout, parameter naming, alignment, wrapping and indentation) for the requested code. This local reference overrides generic style preferences; do not copy unrelated legacy constructs or weaken behavior/API rules.
-
 ## Priorities — severity levels on review
 
 - **P0 — Blocker**: a dump on a supported, expected execution path; data corruption; injection / authorization bypass — do not merge until fixed.
 - **P1 — Critical**: wrong result (races, lost/corrupted money, wrong write, unhandled error) — must fix. A dump caused only by invalid input or an out-of-contract API call is normally P1; state the concrete invalid state and where it must be rejected.
 - **P2 — Substantial**: slow (`SELECT` in loop, O(n²)), fragile, hard to test — worth fixing, a separate task is fine.
-- **P3 — Minor**: style (naming, case, formatting); others' code — per "Review vs own code". In passing or skip.
+- **P3 — Minor**: style (naming, case, formatting); others' code — per "Review vs own code". In passing or skip. **Exception:** a refactoring trigger missed on a line the change itself writes or rewrites (`reference/refactoring-legacy.md`) is a P3 finding and is reported; untouched legacy is still skipped.
 - **Downgraded (P2 → P3, in passing; never below P2 without explicit context):** two cases only, both `errors.md` (`[P2]` — "Write under a lock", "COMMIT in chunks"): a write without `ENQUEUE/DEQUEUE` where concurrency is provably impossible (single-user dialog/report — an unobserved race is not proof); `COMMIT` in chunks in mass loading where every chunk is self-consistent.
 - **Exception to that downgrade — broken LUW (P1):** one money/data operation split into independent `COMMIT`s: an interruption leaves a half-saved state — a payment without its items, a header without its rows, an error swallowed while `COMMIT` still runs. A defect, not "COMMIT in a loop".
 
 **Markers:** `[P#]` denotes finding severity; `[info]` is verified context, not a finding; `[behavior]` guides the agent, not code review. `**does not exist:**` marks a verifiable negative API claim.
 
-**Citing rules:** cite the trailing `rule:` slug (`rule:<slug>`); every rule has one. Line numbers are display only. Cite code evidence by object, never source line.
+**Citing rules:** cite the trailing `rule:` slug (`rule:<slug>`); every rule has one. Line numbers are display only. Cite code evidence by object, never source line. A defect that no rule owns (found via "Logic above rules") is cited as `(logic)` with its code evidence — never invent a `rule:` slug for it.
 
 ## Review flow
 1. Verify references and logic ("Context — don't invent", "Logic above rules").
@@ -56,11 +52,12 @@ metadata:
 ## Review report
 The report: findings in severity order, then what was covered and not.
 
-- **[behavior]** One finding per line: **`<severity> <object> (<rule:slug>) — breakage (P0/P1: scenario) — fix`**. Quote decisive code, not rules. No concrete fix means a question, not a finding.
+- **[behavior]** One finding per line: **`<severity> <object> (<rule:slug>) — breakage (P0/P1: scenario) — fix`**; for a rule-less defect use `<severity> <object> (logic) — breakage (P0/P1: scenario) — fix`, anchored in code (and a verified SAP/local source if it relies on standard semantics). Quote decisive code, not rules. No concrete fix means a question, not a finding.
 - **[behavior]** End with `Checked: ...` and `Not checked: ...`; mention the unavailable local syntax check (activation happens in SAP). State explicitly when there are no findings.
 
 ## Logic above rules
 Look beyond the checklist for races, wrong call order/results, lost states, edge cases, silent failures, extra side effects and unset status. Assign each finding P0–P3 and give a concrete fix.
+- **[behavior]** Run the minimum logic pass in `reference/logic-review.md`; a defect no rule owns is cited as `(logic)` with code evidence (plus a local/SAP source for standard behaviour), never a fabricated `rule:` slug; name verified areas under `Checked:` and gaps under `Not checked:`.
 
 ## Finding sources
 - **[behavior]** In doubt about an API, standard SAP behavior, the semantics of an FM/class/infotype, syntax or ABAP limits — check the documentation before answering. Order of sources: first what is **available locally** (the target system's own texts — SE11/SE37/SE80, ABAPDocu or a documentation copy on disk, the repository's docs and exported sources); if the answer is not there and the network is reachable — the internet (SAP Help Portal / ABAPDocu / SAP Notes, then Stack Overflow / SAP Community). Do not invent.
@@ -76,22 +73,14 @@ Look beyond the checklist for races, wrong call order/results, lost states, edge
 - **[behavior]** A green abaplint run is not activation: it cannot replace target-release syntax checks or the FM type check (`signatures.md`, `formal-param-type-exact`). Say so at handoff.
 - **[behavior]** Outside SAP, abaplint resolves external names only from configured dependencies. Verify unresolved names against definitions; unknown-name counts without dependencies are sandbox limitations, not code findings.
 
-## Local editing of `.abap` files
-
-- **[behavior]** abapGit sources use UTF-8 + LF and direct Cyrillic. Rewrite legacy cp1251/CRLF files entirely via Write.
-- **[behavior]** Before editing a merged/generated build artifact (e.g. abapmerge markers), locate and edit its source components, then regenerate it. Do not take the generated one-object layout as the source architecture. If the standalone report is the source of truth, or the user explicitly asks to patch only the artifact, edit it directly; if the source cannot be identified, ask first.
-- **[behavior]** Edit `.abap` with your editing tools — never via shell text utils (`iconv`/`sed`/`awk` on unix, PowerShell/cmd on Windows); scripts only propose outside the tree. No local syntax check — activation happens in SAP; say so in the output.
-- **[behavior]** Identifiers/types max 30 chars (`reference/naming.md`). Declare locals near first use; prefer inline `DATA(...)` for functional `RETURNING` results, inferable class refs (`NEW`, factory), typed `IMPORTING` outputs of standalone calls, one-off downcasts (`CAST`), and empty typed locals (`VALUE tt( )`). Explicit `TYPE` stays for work areas across paths/loops and generic types; `CHANGING`/`CALL FUNCTION` outputs stay explicit. Prefer positional calls; see `reference/data.md`, `reference/signatures.md`. Do not mass-migrate legacy code.
-- **[behavior]** After edits, check the block balance: `METHOD/ENDMETHOD`, `TRY/ENDTRY`, `IF/ENDIF`, `LOOP/ENDLOOP`, `CASE/ENDCASE`, `DO/ENDDO`.
-- **[behavior]** After extracting a method, verify moved-body identifiers are its parameters/locals/attributes and calls pass required parameters. Per-method check (ABAP has no block scope): no duplicate declarations (`DATA(x)`, `FIELD_SYMBOL(<x>)`, `FIELD_SYMBOLS <x>`); every local reference resolves in that method; no predicate function (`line_exists`/`contains`/`matches`) as a comparison operand (`rule:predicate-function-not-a-value`). A file-wide unresolved-name count is not this check.
-- **[P3]** SE24 adds a `* <SIGNATURE>` method header; an abapGit export has none — do not expect or remove it.
-- **[behavior]** A table field symbol needs explicit `FIELD-SYMBOLS ... TYPE ANY/STANDARD TABLE` only for a generic memory area — `(name)`, `dref->*` (`TYPE REF TO data`), `COMPONENT ... OF STRUCTURE`; a static typed source keeps its table type inline (`reference/dynamic-rtti.md`). Generic table formal + index access → `TYPE INDEX TABLE`, not `ANY TABLE`/`HASHED TABLE` (`reference/signatures.md`, `rule:any-table-index-op`).
-
 ## Reference map
 Open only the file for the topic at hand:
 
 | When the task touches… | Open |
 |------------------------|------|
+| Local editing of `.abap` files (encoding, generated artifacts, block balance, extraction) | `local-editing.md` |
+| Touching legacy methods (refactoring scope, style reference, behavior-preserving triggers) | `refactoring-legacy.md` |
+| Logic defects not owned by a rule (state, order, boundaries, failures) | `logic-review.md` |
 | Errors, exceptions, LUW/COMMIT, locks, update task, logging | `errors.md`, `errors-handling.md`, `luw.md`, `logging.md` |
 | Assignments and type conversions, `CONV`/`EXACT` | `conversions.md` |
 | Money and counters, dates and times, strings and texts | `numbers.md`, `datetime.md`, `strings.md` |

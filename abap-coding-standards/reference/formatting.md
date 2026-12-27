@@ -27,8 +27,12 @@
                               it_path       = lt_path
                     CHANGING  ct_json_paths = lt_paths ).
   ```
-- **[P3]** **`LOOP AT` header layout**: keep `LOOP AT <source>` and its row target clause (`INTO`, `ASSIGNING`, or `REFERENCE INTO`) on the same line whenever that prefix fits the 120-character target; never move the target clause to a new line just for alignment. Keep a short, single `WHERE` predicate on that line too when the complete header fits. When the header exceeds the target, wrap after the target clause and keep each predicate clear; for multiple predicates, follow the boolean-condition continuation layout below. Do not wrap a short header merely because a multiline style is used elsewhere in the object. <!-- rule: fmt-08 -->
-- **[P3]** **Boolean-condition continuation**: keep a simple condition on one line when it fits. In a multiline condition, put each continuation operator (`AND`/`OR`) at the beginning of its continuation line, aligned with the first predicate; keep each predicate together and do not leave the operator at the end of the preceding line. Apply the same layout to `IF`/`ELSEIF`/`CHECK`, `LOOP ... WHERE`, and SQL predicates (the SQL clause/field layout is described below). <!-- rule: fmt-09 -->
+- **[P3]** **`LOOP AT` header layout**: keep `LOOP AT <source>` and its row target clause (`INTO`, `ASSIGNING`, or `REFERENCE INTO`) on the same line whenever that prefix fits the 120-character target; never move the target clause to a new line just for alignment. Keep `WHERE` on the `LOOP AT ...` line together with its first predicate — never move `WHERE` to a separate line. When the complete header exceeds the target, wrap only the additional `WHERE` conditions: put each further condition on its own line starting with its `AND`/`OR` operator, right-aligned so that the operator ends in the `WHERE` column and all conditions start in one column; never leave the operator at the end of the preceding line. Do not wrap a short header merely because a multiline style is used elsewhere in the object. Example: <!-- rule: fmt-08 -->
+  ```abap
+  LOOP AT lt_list INTO rs_data WHERE begda <= iv_date
+                                 AND endda >= iv_date.
+  ```
+- **[P3]** **Boolean-condition continuation**: keep a simple condition on one line when it fits. In a multiline condition, put each continuation operator (`AND`/`OR`) at the beginning of its continuation line, aligned with the first predicate; keep each predicate together and do not leave the operator at the end of the preceding line. For `LOOP AT ... WHERE`, keep `WHERE` on the `LOOP AT` line with its first predicate and right-align the continuation `AND`/`OR` operators to the `WHERE` column, so that all predicates start in one column (see `fmt-08` and its example). Apply the same layout to `IF`/`ELSEIF`/`CHECK` and SQL predicates (the SQL clause/field layout is described below). <!-- rule: fmt-09 -->
 - **[P3]** **Operator and clause layout**: keep a simple ABAP statement on one line when the complete statement fits the 120-character target. Do not move a short continuation clause to its own line for alignment — keep compound additions (`INTO TABLE`, `WITH TABLE KEY`, `TRANSPORTING NO FIELDS`, `ASSIGN ... TO`) together and keep `READ TABLE <source>` with its result clause (`INTO`, `ASSIGNING`, `REFERENCE INTO`). For `APPEND`/`INSERT` with a multiline row constructor, keep the complete target addition (`TO ...`, `INTO TABLE ...`, optionally followed by `ASSIGNING`/`REFERENCE INTO`) together; it may start on a continuation line at the constructor boundary when that improves scanning. If a statement exceeds the target, wrap at clause boundaries after a complete operator/target clause; preserve multiline constructor component lists and long key/predicate lists when they improve scanning. Do not flatten such lists solely to force a one-line statement. <!-- rule: fmt-10 -->
 - **[P3]** **`READ TABLE` layout**: keep a short statement, including its result clause and key, on one line when it fits. If it must wrap, keep `READ TABLE <source>` and its row target clause together when that prefix fits; wrap at the boundary before a longer key addition rather than separating the source from `INTO`/`ASSIGNING`/`REFERENCE INTO`. Keep `TRANSPORTING NO FIELDS` together. For a multi-component key, put one component per line and align component names and `=` signs; keep `WITH TABLE KEY <key>` together when it fits, and put `COMPONENTS` before the component list when that addition is used. Example: <!-- rule: fmt-11 -->
   ```abap
@@ -40,21 +44,19 @@
   READ TABLE lt_cache ASSIGNING <ls_cache> WITH TABLE KEY pernr = iv_pernr
                                                           date  = iv_date.
   ```
-- **[P3]** **Field-symbol clause layout**: keep `ASSIGNING FIELD_SYMBOL(<fs>)`, `ASSIGNING <fs>` and `TO FIELD_SYMBOL(<fs>)`/`TO <fs>` together with their keyword, and keep the whole target clause on the statement head's line whenever the statement/header fits the 120-character target including indentation. Never start a continuation line with `ASSIGNING`/`TO` just to align a clause, and never leave `FIELD_SYMBOL(...)` alone on a line apart from `ASSIGNING`/`TO`. Do not copy the 80-column wrapping of a legacy pretty-printer export: `LOOP AT ... ASSIGNING ...`, `READ TABLE ... [INDEX ...] ASSIGNING ...`, `APPEND`/`INSERT ... ASSIGNING ...` and `ASSIGN COMPONENT ... OF STRUCTURE ... TO ...` are one line when they fit. If a statement truly exceeds the target, wrap at a clause boundary after the complete target clause (before `WHERE`/`WITH KEY`) or keep the `TO ...`/`ASSIGNING ...` clause intact on its continuation line: <!-- rule: fmt-12 -->
+- **[P3]** **Field-symbol clause layout**: keep `ASSIGNING FIELD_SYMBOL(<fs>)`, `ASSIGNING <fs>` and `TO FIELD_SYMBOL(<fs>)`/`TO <fs>` together with their keyword, and keep the whole target clause on the statement head's line whenever the statement/header fits the 120-character target including indentation. Never start a continuation line with `ASSIGNING`/`TO` and never move `TO ...` or `ASSIGNING ...` to a separate line, neither for alignment nor when wrapping; never leave `FIELD_SYMBOL(...)` alone on a line apart from `ASSIGNING`/`TO`. Do not copy the 80-column wrapping of a legacy pretty-printer export: `LOOP AT ... ASSIGNING ...`, `READ TABLE ... [INDEX ...] ASSIGNING ...`, `APPEND`/`INSERT ... ASSIGNING ...` and `ASSIGN COMPONENT ... OF STRUCTURE ... TO ...` are one line when they fit. If a statement truly exceeds the target, wrap at a clause boundary after the complete target clause — before `WHERE`, `WITH KEY`, `INDEX`, or a further addition — and keep `ASSIGNING`/`TO` on the statement head's line: <!-- rule: fmt-12 -->
   ```abap
   LOOP AT is_employee-p2001_states ASSIGNING FIELD_SYMBOL(<ls_state>).
-  READ TABLE cs_group-current_p2001 ASSIGNING FIELD_SYMBOL(<ls_current_2001>)
-    WITH KEY pskey = <ls_delete>-pskey.
+  READ TABLE cs_group-current_p2001 ASSIGNING FIELD_SYMBOL(<ls_current_2001>) WITH KEY pskey = <ls_delete>-pskey.
   ASSIGN COMPONENT 'ABKRS' OF STRUCTURE <ls_pnnnn> TO FIELD_SYMBOL(<lv_abkrs>).
-  ASSIGN COMPONENT <ls_component>-name OF STRUCTURE <ls_employee>
-    TO FIELD_SYMBOL(<lv_component>).
+  ASSIGN COMPONENT <ls_component>-name OF STRUCTURE <ls_employee> TO FIELD_SYMBOL(<lv_component>).
   ```
 - **[P3]** **Table-expression key layout**: for `line_exists( )` and other table expressions, keep the first key component on the same line as the opening `[` whenever the table expression prefix fits; do not routinely break immediately after `[`. In a multiline key, put one component per line and align component names and `=` signs; keep the closing `]` with the final component and the enclosing `)` on that line when it fits. If the table expression prefix itself is so long that this would cause a substantial overrun, a break after `[` is acceptable. Example: <!-- rule: fmt-13 -->
   ```abap
   IF line_exists( lt_employee_history[ pernr = lv_pernr
-                                       subty  = lv_subty
-                                       begda  = lv_period_start
-                                       endda  = lv_period_end ] ).
+                                       subty = lv_subty
+                                       begda = lv_period_start
+                                       endda = lv_period_end ] ).
     rv_found = abap_true.
   ENDIF.
   ```
