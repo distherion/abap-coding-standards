@@ -3,7 +3,7 @@
 **ABAP 7.50 coding standards — a skill for writing and reviewing classic ABAP code with AI agents.**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![GitHub release](https://img.shields.io/badge/release-v1.7.0-blue)](https://github.com/distherion/abap-coding-standards/releases/tag/v1.7.0)
+[![GitHub release](https://img.shields.io/badge/release-v1.8.0-blue)](https://github.com/distherion/abap-coding-standards/releases/tag/v1.8.0)
 
 [Русский](README.ru.md) | [English](README.md)
 
@@ -20,12 +20,13 @@ parallelism, CDS/AMDP, OData, file I/O and integration.
   SAP documentation, with real-world pitfalls and non-obvious API details.
 - **Severity-aware reviews.** Every rule is tagged `[P0]`–`[P3]` so the agent reports
   findings in order of importance (blockers first, minor style notes last).
-- **Load on demand.** Rules are split into 46 topic files in `reference/*.md`;
+- **Load on demand.** Rules are split into 49 topic files in `reference/*.md`;
   the agent opens only the file relevant to the current task instead of the whole
   checklist. `reference/_sections.md` indexes the sections of large files so they
   can be read by range rather than in full.
 - **Stable rule citations.** Every rule has a unique `rule:<slug>` identifier, so
   review findings and cross-file pointers stay valid when files are reorganized.
+  Defects not owned by any rule are cited as `(logic)` with concrete code evidence.
 - **Tool-independent.** Pure Markdown — works in Claude Code, OpenCode, Codex, Cursor,
   and any LLM via a system prompt.
 
@@ -100,7 +101,7 @@ abap-coding-standards/
 └── abap-coding-standards/             # the skill, in English
     ├── SKILL.md          # entry point, review workflow, reference map
     ├── MAINTENANCE.md    # how the skill is maintained (invariants, runtimes)
-    └── reference/        # 46 topic files + section index, loaded on demand
+    └── reference/        # 49 topic files + section index, loaded on demand
         ├── _sections.md            # section index for long reference files
         ├── alv.md                  # output with ALV (SAP List Viewer), classic lists
         ├── booleans.md             # booleans, conditions, built-in functions
@@ -131,7 +132,9 @@ abap-coding-standards/
         ├── itab.md                 # internal tables: declarations and statements
         ├── itab-operations.md      # internal tables: operations, loops, access
         ├── ldb.md                  # logical databases (LDB-PNP/PNPCE/PCH), HR/OM infotype reads
+        ├── local-editing.md        # local editing of .abap files: encoding, artifacts, extraction
         ├── logging.md              # logging (cl_reca_message_list, Application Log)
+        ├── logic-review.md         # logic defects beyond the checklist (state, order, boundaries)
         ├── luw.md                  # LUW: update task, V1/V2, SET UPDATE TASK LOCAL
         ├── naming.md               # names and identifiers
         ├── numbers.md              # money, arithmetic, rounding, overflow
@@ -139,6 +142,7 @@ abap-coding-standards/
         ├── odata-v4.md             # OData v4 (SEGW V4) specifics
         ├── open-sql.md             # Open SQL, performance, buffer, client, JOIN
         ├── parallel.md             # parallelism, bgRFC/aRFC, background jobs
+        ├── refactoring-legacy.md   # refactoring scope for touched legacy methods, triggers
         ├── references.md           # reference variables, IS BOUND, casts, lifetime
         ├── report-events.md        # reports and event blocks, selection screen, SUBMIT
         ├── security.md             # security, dynamic SQL, authorization, HR infotypes
@@ -169,7 +173,7 @@ The rules are distilled from the sources below. Individual rules may link an aut
 - [SAP/abap-cleaner](https://github.com/SAP/abap-cleaner) — ADT cleanup rules (100+ checks); source of the chaining, obsolete-statement and formatting rules in `style.md`/`data.md`/`classes.md`
 - [larshp/abapOpenChecks](https://github.com/larshp/abapOpenChecks) — open SCI/ATC checks (7.40 SP02+)
 - [abaplint/abaplint](https://github.com/abaplint/abaplint) · [rules.abaplint.org](https://rules.abaplint.org) — linter for abapGit repos
-- [abapGit/abapGit](https://github.com/abapGit/abapGit) — Git client for ABAP; basis of the "Local editing" rules (SKILL.md) and of the abapGit serialization that abaplint/SonarQube read in CI
+- [abapGit/abapGit](https://github.com/abapGit/abapGit) — Git client for ABAP; basis of the "Local editing" rules (`reference/local-editing.md`) and of the abapGit serialization that abaplint/SonarQube read in CI
 
 **Learning material**
 

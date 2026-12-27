@@ -3,7 +3,7 @@
 **Стандарты написания кода ABAP 7.50 — навык для написания и проверки классических программ ABAP с помощью AI-агентов.**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![GitHub release](https://img.shields.io/badge/release-v1.7.0-blue)](https://github.com/distherion/abap-coding-standards/releases/tag/v1.7.0)
+[![GitHub release](https://img.shields.io/badge/release-v1.8.0-blue)](https://github.com/distherion/abap-coding-standards/releases/tag/v1.8.0)
 
 [Русский](README.ru.md) | [English](README.md)
 
@@ -20,12 +20,13 @@ AI-агентов: стандарты написания кода, Open SQL, LUW
   документации SAP, с реальными ошибками из практики и неочевидными деталями API.
 - **Проверка по серьёзности.** Каждое правило помечено `[P0]`–`[P3]`, поэтому агент
   выдаёт замечания в порядке важности (сначала серьёзные, потом мелочи).
-- **Загрузка по требованию.** Правила разбиты по темам в 46 файлах `reference/*.md`;
+- **Загрузка по требованию.** Правила разбиты по темам в 49 файлах `reference/*.md`;
   агент открывает только файл нужной темы, а не весь список правил целиком.
   `reference/_sections.md` индексирует разделы больших файлов, чтобы читать их
   выборочно, а не целиком.
 - **Устойчивые ссылки на правила.** Каждое правило имеет уникальный `rule:<slug>`,
   поэтому замечания и перекрёстные ссылки остаются корректными при перестановке файлов.
+  Дефекты, не охваченные ни одним правилом, ссылаются как `(logic)` с конкретным подтверждением в коде.
 - **Независимость от инструмента.** Чистый Markdown — работает в Claude Code, OpenCode,
   Codex, Cursor и любом LLM через system prompt.
 
@@ -100,7 +101,7 @@ abap-coding-standards/
 └── abap-coding-standards/             # сам навык — на английском
     ├── SKILL.md          # точка входа, процесс проверки, карта reference
     ├── MAINTENANCE.md    # как поддерживается навык (инварианты, рантаймы)
-    └── reference/        # 46 файлов по темам + индекс разделов, лениво подгружаются
+    └── reference/        # 49 файлов по темам + индекс разделов, лениво подгружаются
         ├── _sections.md            # индекс разделов больших reference-файлов
         ├── alv.md                  # вывод через ALV (SAP List Viewer), классические списки
         ├── booleans.md             # булевы значения, условия, встроенные функции
@@ -131,7 +132,9 @@ abap-coding-standards/
         ├── itab.md                 # внутренние таблицы: объявления и операторы
         ├── itab-operations.md      # внутренние таблицы: операции, циклы, доступ
         ├── ldb.md                  # логические БД (LDB-PNP/PNPCE/PCH), чтение инфотипов HR/OM
+        ├── local-editing.md        # локальная правка .abap: кодировки, артефакты, извлечение методов
         ├── logging.md              # логирование (cl_reca_message_list, Application Log)
+        ├── logic-review.md         # логические дефекты вне чек-листа (состояние, порядок, границы)
         ├── luw.md                  # LUW: update task, V1/V2, SET UPDATE TASK LOCAL
         ├── naming.md               # имена и идентификаторы
         ├── numbers.md              # деньги, арифметика, округление, переполнение
@@ -139,6 +142,7 @@ abap-coding-standards/
         ├── odata-v4.md             # особенности OData v4 (SEGW V4)
         ├── open-sql.md             # Open SQL, производительность, buffer, client, JOIN
         ├── parallel.md             # параллелизм, bgRFC/aRFC, фоновые задания
+        ├── refactoring-legacy.md   # рефакторинг затронутых legacy-методов, триггеры
         ├── references.md           # ссылочные переменные, IS BOUND, касты, время жизни
         ├── report-events.md        # отчёты и блоки событий, экран выбора, SUBMIT
         ├── security.md             # безопасность, динамический SQL, авторизация, инфотипы HR
@@ -169,7 +173,7 @@ abap-coding-standards/
 - [SAP/abap-cleaner](https://github.com/SAP/abap-cleaner) — правила очистки в ADT (100+ проверок); источник правил цепочек, устаревших операторов и форматирования в `style.md`/`data.md`/`classes.md`
 - [larshp/abapOpenChecks](https://github.com/larshp/abapOpenChecks) — открытые проверки SCI/ATC (7.40 SP02+)
 - [abaplint/abaplint](https://github.com/abaplint/abaplint) · [rules.abaplint.org](https://rules.abaplint.org) — линтер для репозиториев abapGit
-- [abapGit/abapGit](https://github.com/abapGit/abapGit) — Git-клиент для ABAP; основа правил локального редактирования (SKILL.md) и abapGit-сериализации, которую читают abaplint/SonarQube в CI
+- [abapGit/abapGit](https://github.com/abapGit/abapGit) — Git-клиент для ABAP; основа правил локального редактирования (`reference/local-editing.md`) и abapGit-сериализации, которую читают abaplint/SonarQube в CI
 
 **Обучающие материалы**
 
